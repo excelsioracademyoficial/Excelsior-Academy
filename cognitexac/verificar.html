@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Verificación CognitExAc</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0B1020;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#e2e8f0;padding:18px}
+.c{max-width:460px;width:100%;background:#111827;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08)}
+.top{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.06)}.top img{width:40px;height:40px;border-radius:10px}.top b{color:#C9A84C;font-size:.95rem;letter-spacing:.04em}.top span{display:block;font-size:.7rem;color:#94a3b8}
+.band{padding:26px 20px 44px;text-align:center;color:#fff}
+.band.ok{background:linear-gradient(135deg,#065f46,#047857 55%,#059669)}.band.no{background:linear-gradient(135deg,#7f1d1d,#991b1b 55%,#b91c1c)}.band.nf{background:linear-gradient(135deg,#334155,#475569)}
+.seal{width:76px;height:76px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.85);font-size:2.2rem;font-weight:800}
+.st{font-size:1.35rem;font-weight:800;letter-spacing:.06em}.sub{font-size:.85rem;opacity:.9;margin-top:4px}
+.body{padding:20px}.av{width:64px;height:64px;border-radius:50%;margin:-52px auto 10px;display:flex;align-items:center;justify-content:center;background:#C9A84C;color:#0B1020;font-weight:800;font-size:1.4rem;border:4px solid #111827}
+.n{text-align:center;font-size:1.35rem;font-weight:800;color:#fff}.r{text-align:center;color:#C9A84C;font-size:.8rem;font-weight:600;margin-top:2px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.85rem}.row:last-child{border:0}.row span{color:#94a3b8}.row b{text-align:right}
+.id{font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#fff}
+.ft{padding:12px 20px 18px;font-size:.7rem;color:#64748b;text-align:center}
+.ok-t{color:#6ee7b7}.no-t{color:#fca5a5}
+</style></head>
+<body><div class="c"><div class="top"><img src="img/cognitexac-logo.jpg" alt=""><div><b>COGNITEXAC</b><span>Verificación oficial de identidad académica</span></div></div><div id="r"><div class="band nf"><div class="sub">Verificando…</div></div></div></div>
+<script>
+(function(){
+  var W="https://cognitexac.excelsioracademyoficial.workers.dev/";
+  var q=new URLSearchParams(location.search), r=document.getElementById("r");
+  function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function d(t){try{return new Date(t).toLocaleDateString("es-MX",{day:"2-digit",month:"long",year:"numeric"});}catch(x){return "";}}
+  function nf(msg){r.innerHTML='<div class="band nf"><div class="seal">?</div><div class="st">NO ENCONTRADO</div><div class="sub">'+e(msg)+'</div></div><div class="ft">Si recibiste esta credencial, solicita al titular que la verifique de nuevo.</div>';}
+  var id=(q.get("id")||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,24);
+  if(id){
+    fetch(W+"cxid/verify?id="+encodeURIComponent(id),{cache:"no-store"}).then(function(x){return x.json();}).then(function(j){
+      if(!j||!j.found) return nf("Este ID no está registrado en CognitExAc o fue alterado.");
+      var ok=!!j.active, ini=(j.name||"?").split(/\s+/).map(function(w){return w[0]||"";}).slice(0,2).join("").toUpperCase();
+      var why=j.reason==="vencida"?"Suscripción vencida":j.reason==="suspendida"?"Cuenta suspendida":"Sin suscripción vigente";
+      r.innerHTML='<div class="band '+(ok?"ok":"no")+'"><div class="seal">'+(ok?"✓":"✕")+'</div><div class="st">'+(ok?"USUARIO ACTIVO":"USUARIO NO ACTIVO")+'</div><div class="sub">'+(ok?"Suscripción vigente":why)+'</div></div>'+
+        '<div class="body"><div class="av">'+e(ini)+'</div><div class="n">'+e(j.name)+'</div><div class="r">'+e(j.role)+'</div><div style="margin-top:14px">'+
+        '<div class="row"><span>ID CognitExAc</span><b class="id">'+e(j.id)+'</b></div>'+
+        '<div class="row"><span>Institución</span><b>'+e(j.inst)+'</b></div>'+
+        '<div class="row"><span>Estado</span><b class="'+(ok?"ok-t":"no-t")+'">'+(ok?"Activo"+(j.plan?" · "+e(j.plan):""):"No activo")+'</b></div>'+
+        (j.until?'<div class="row"><span>'+(ok?"Vigente hasta":"Venció el")+'</span><b>'+d(j.until)+'</b></div>':'')+
+        '<div class="row"><span>Registrado desde</span><b>'+d(j.since)+'</b></div></div></div>'+
+        '<div class="ft">Consultado en tiempo real el '+e(new Date(j.checkedAt||Date.now()).toLocaleString("es-MX"))+'.<br>ID protegido con firma digital. Una captura de pantalla no sustituye esta verificación.</div>';
+    }).catch(function(){nf("No se pudo verificar ahora. Intenta de nuevo.");});
+    return;
+  }
+  var c=(q.get("c")||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);
+  if(!c) return nf("Código no válido.");
+  fetch(W+"cred/verify?c="+encodeURIComponent(c)).then(function(x){return x.json();}).then(function(j){
+    if(!j||!j.ok) return nf("La credencial no existe, fue alterada o su titular desactivó la verificación.");
+    var k=j.cred;
+    r.innerHTML='<div class="band ok"><div class="seal">✓</div><div class="st">LOGRO VERIFICADO</div><div class="sub">Firma digital válida</div></div><div class="body"><div class="n" style="margin-top:6px">'+e(k.name)+'</div><div class="r">'+e(k.title)+'</div><div style="margin-top:14px"><div class="row"><span>Institución</span><b>'+e(k.inst)+'</b></div><div class="row"><span>Fecha</span><b>'+e(k.date)+'</b></div><div class="row"><span>Folio</span><b class="id">'+e(c)+'</b></div></div></div>';
+  }).catch(function(){nf("No se pudo verificar ahora.");});
+})();
+</script></body></html>
