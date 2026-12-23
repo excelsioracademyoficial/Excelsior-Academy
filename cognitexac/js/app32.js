@@ -19,6 +19,22 @@
   }
   window.cxGetUniqueId=getId;
 
+  /* v44: foto de perfil → nube (reducida a 256px JPEG) para que la vea quien escanea el QR */
+  function localPic(id){try{return localStorage.getItem("avatar_photo_"+id)||localStorage.getItem("pic_"+id)||"";}catch(e){return "";}}
+  function shrink(src){return new Promise(function(res){if(!src||src.indexOf("data:image")!==0)return res(null);var i=new Image();i.onload=function(){try{var S=256,c=document.createElement("canvas"),k=Math.min(i.width,i.height),sx=(i.width-k)/2,sy=(i.height-k)/2;c.width=S;c.height=S;var x=c.getContext("2d");x.drawImage(i,sx,sy,k,k,0,0,S,S);var q=.82,d=c.toDataURL("image/jpeg",q);while(d.length>85000&&q>.3){q-=.12;d=c.toDataURL("image/jpeg",q);}res(d.length<=88000?d:null);}catch(e){res(null);}};i.onerror=function(){res(null);};i.src=src;});}
+  function hash(s){var h=0;for(var i=0;i<s.length;i+=7)h=(h*31+s.charCodeAt(i))|0;return h+":"+s.length;}
+  function syncPhoto(force){
+    var u=me(); if(!u) return Promise.resolve(); var src=localPic(u.id), key="cx44_picsync_"+u.id, h=src?hash(src):"none";
+    try{if(!force&&localStorage.getItem(key)===h)return Promise.resolve();}catch(e){}
+    return (src?shrink(src):Promise.resolve(null)).then(function(p){if(src&&!p)return;
+      return token().then(function(t){return fetch(WORKER+"cxid/photo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:t,photo:p})});})
+        .then(function(r){return r.json();}).then(function(j){if(j&&j.ok){try{localStorage.setItem(key,h);}catch(e){}}});
+    }).catch(function(e){console.warn("cx photo",e);});
+  }
+  window.cxSyncProfilePhoto=syncPhoto;
+  (function hook(){ if(typeof window.uploadPic==="function"&&!window.uploadPic.__cx44){var _u=window.uploadPic;window.uploadPic=function(){var r=_u.apply(this,arguments);setTimeout(function(){syncPhoto(true);},900);return r;};window.uploadPic.__cx44=true;}
+    var n=0,t=setInterval(function(){n++;if(me()){clearInterval(t);setTimeout(syncPhoto,1500);}else if(n>60)clearInterval(t);},2000);})();
+
   function screen(){var e=$("sc-carreras");if(!e){e=document.createElement("div");e.id="sc-carreras";e.className="sc";document.body.appendChild(e);}try{setNewNav(!0);show("sc-carreras");}catch(x){}window.scrollTo(0,0);return e;}
   function back(){try{return typeof showCarreras==="function"?"showCarreras()":"history.back()";}catch(e){return "history.back()";}}
 
@@ -27,7 +43,7 @@
     e.innerHTML='<div class="v18-wrap"><div class="v18-head"><div><h2>🪪 Mi ID CognitExAc</h2><p>Generando tu identificador único…</p></div><button class="v18-back" onclick="'+back()+'">← Volver</button></div></div>';
     getId().then(function(j){
       var s=j.status||{}, ok=!!s.active, url=vURL(j.id), ini=String(u.name||u.id).split(/\s+/).map(function(w){return w[0]||"";}).slice(0,2).join("").toUpperCase();
-      var pic=""; try{pic=localStorage.getItem("pic_"+u.id)||"";}catch(x){}
+      var pic=localPic(u.id); syncPhoto();
       var col=ok?"#059669":"#B91C1C", bg=ok?"linear-gradient(135deg,#065f46,#059669)":"linear-gradient(135deg,#7f1d1d,#b91c1c)";
       var h='<div class="v18-wrap"><div class="v18-head"><div><h2>🪪 Mi ID CognitExAc</h2><p>Tu identificador único y permanente, como una CURP académica.</p></div><button class="v18-back" onclick="'+back()+'">← Volver</button></div>';
       h+='<div style="max-width:420px;margin:0 auto;border-radius:20px;overflow:hidden;background:#0B1020;border:1px solid rgba(201,168,76,.5);box-shadow:0 14px 40px rgba(0,0,0,.45)">'+
@@ -39,7 +55,7 @@
         '<div style="text-align:center;padding:4px 16px 16px"><div style="background:#fff;display:inline-block;padding:8px;border-radius:12px"><img src="'+qr(url,220)+'" width="200" height="200" alt="QR"></div>'+
         '<div style="font-family:ui-monospace,Menlo,monospace;color:#fff;letter-spacing:.12em;font-size:1.05rem;margin-top:10px">'+esc(j.id)+'</div><div style="color:#64748b;font-size:.68rem;margin-top:4px">Escanea para verificar en tiempo real</div></div></div>';
       h+='<div class="v18-card" style="max-width:420px;margin:14px auto 0;display:flex;gap:6px;flex-wrap:wrap"><button id="cx43dl">🖼️ Descargar / compartir</button><button class="sec" id="cx43cp">🔗 Copiar enlace</button><button class="sec" id="cx43id">📋 Copiar ID</button></div>';
-      h+='<div class="v18-card" style="max-width:420px;margin:10px auto 0;font-size:.74rem;color:var(--text2)">Al escanear el QR se muestra en <b style="color:#10B981">verde</b> si tu suscripción está vigente o en <b style="color:#EF4444">rojo</b> si no lo está. Solo se muestra tu nombre, institución y estado; nunca tu usuario, correo ni contraseña.</div>';
+      h+='<div class="v18-card" style="max-width:420px;margin:10px auto 0;font-size:.74rem;color:var(--text2)"><b style="color:var(--text)">🔐 Verificación de cuenta por QR</b><br>La verificación por QR está <b>siempre activa</b>. Al escanearlo se muestra en <b style="color:#10B981">verde</b> si tu suscripción está vigente o en <b style="color:#EF4444">rojo</b> si no lo está, junto con tu <b>foto de perfil</b> y la <b>fecha y hora de la última vez que este QR fue verificado</b>. Solo se muestra tu foto, nombre, institución y estado; nunca tu usuario, correo ni contraseña.'+(pic?'':'<br><span style="color:#F59E0B">Aún no tienes foto de perfil: súbela en tu Perfil para que aparezca al verificarte.</span>')+'</div>';
       e.innerHTML=h+"</div>";
       function cp(t,m){try{navigator.clipboard.writeText(t);N(m);}catch(x){prompt("Copia:",t);}}
       $("cx43cp").onclick=function(){cp(url,"🔗 Enlace copiado");};
@@ -74,7 +90,7 @@
   }
 
   /* Menú */
-  try{var ms=window.gMenuSections;if(ms&&ms.forEach)ms.forEach(function(s){if(s.label==="Rumbo Académico"&&!s.items.some(function(i){return i.fn==="cxShowMiID()";}))s.items.unshift({ico:"🪪",name:"Mi ID CognitExAc",desc:"Tu credencial única con QR: verde si estás activo, rojo si no",fn:"cxShowMiID()"});});}catch(e){}
+  try{var ms=window._cogMenuSections||window.gMenuSections;if(ms&&ms.forEach)ms.forEach(function(s){if(s.label==="Rumbo Académico"&&!s.items.some(function(i){return i.fn==="cxShowMiID()";}))s.items.unshift({ico:"🪪",name:"Mi ID CognitExAc",desc:"Tu credencial única con QR: verde si estás activo, rojo si no",fn:"cxShowMiID()"});});}catch(e){}
 
   /* Admin: al poner Premium, pedir vigencia (fecha de vencimiento) */
   if(typeof window.setUserPlan==="function"){

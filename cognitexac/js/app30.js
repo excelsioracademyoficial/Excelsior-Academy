@@ -308,5 +308,5 @@
   };
 
   /* menú: añade acceso directo a Orientación vocacional */
-  try{var ms=window.gMenuSections;if(ms&&ms.forEach)ms.forEach(function(s){if(s.label==="Rumbo Académico"&&!s.items.some(function(i){return i.fn==="cxShowVocacional()";}))s.items.splice(1,0,{ico:"🧭",name:"Orientación vocacional",desc:"Carreras ideales según tu perfil (desde secundaria)",fn:"cxShowVocacional()"});});}catch(e){}
+  try{var ms=window._cogMenuSections||window.gMenuSections;if(ms&&ms.forEach)ms.forEach(function(s){if(s.label==="Rumbo Académico"&&!s.items.some(function(i){return i.fn==="cxShowVocacional()";}))s.items.splice(1,0,{ico:"🧭",name:"Orientación vocacional",desc:"Carreras ideales según tu perfil (desde secundaria)",fn:"cxShowVocacional()"});});}catch(e){}
 })();

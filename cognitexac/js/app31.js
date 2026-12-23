@@ -24,7 +24,7 @@
       }).then(function(r){return r.json();}).then(function(j){
         if(!j||!j.ok||!j.record) throw new Error((j&&j.message)||"No se pudo firmar");
         var rec=j.record, up={}; up["cog_creds/"+u.id+"/"+rec.id]=rec;
-        if(all._pub) up["cred_public/"+rec.id]=rec;
+        up["cred_public/"+rec.id]=rec; /* v44: siempre verificable */
         return db().ref().update(up).then(function(){N("🏅 Nueva credencial: "+rec.title,"#C9A84C");return rec;});
       });
     }).catch(function(e){console.warn("cred",e);return null;});
@@ -51,12 +51,13 @@
     load(u.id).then(function(all){
       var ks=Object.keys(all).filter(function(k){return k[0]!=="_";}).sort(function(a,b){return (all[b].ts||0)-(all[a].ts||0);});
       var h='<div class="v18-wrap"><div class="v18-head"><div><h2>🏅 Mis credenciales</h2><p>Cada logro se firma digitalmente y no puede falsificarse.</p></div><button class="v18-back" onclick="showCarreras()">← Volver</button></div>';
-      h+='<div class="v18-card"><label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" id="cx43pub"'+(all._pub?" checked":"")+'><span><b>Permitir verificación pública</b><br><span style="font-size:.72rem;color:var(--text2)">Solo quien tenga el enlace o QR exacto podrá ver: nombre, logro, fecha e institución. Nunca aparece en un directorio.</span></span></label></div>';
+      h+='<div class="v18-card"><b>🔐 Verificación de cuenta por QR</b><div style="font-size:.74rem;color:var(--text2);margin-top:4px">La verificación está <b>siempre activa</b> para todas tus credenciales y tu ID. Quien escanee tu QR verá tu foto de perfil, tu nombre, tu estado y la fecha y hora de la última vez que ese QR fue verificado. Nunca se muestra tu usuario, correo ni contraseña.</div>'+(typeof window.cxShowMiID==="function"?'<button class="sec" style="margin-top:8px" onclick="cxShowMiID()">🪪 Ver mi QR de cuenta</button>':'')+'</div>';
       h+='<div class="v18-card"><button id="cx43imp" class="sec">⬆️ Convertir mis certificados anteriores en verificables</button></div>';
-      h+=ks.length?ks.map(function(k){var c=all[k];return '<div class="v18-card"><b>🏅 '+esc(c.title)+'</b><div style="font-size:.72rem;color:var(--text2)">'+esc(c.inst)+' · '+esc(c.date)+'</div><p style="font-size:.8rem">'+esc(c.desc)+'</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button data-img="'+k+'">🖼️ Descargar / compartir imagen</button>'+(all._pub?'<button class="sec" data-ln="'+k+'">🔗 Copiar enlace</button>':'')+'</div></div>';}).join(""):'<div class="v18-card">Aún no tienes credenciales. Termina una materia de tu temario, saca examen perfecto o gana un primer lugar.</div>';
+      h+=ks.length?ks.map(function(k){var c=all[k];return '<div class="v18-card"><b>🏅 '+esc(c.title)+'</b><div style="font-size:.72rem;color:var(--text2)">'+esc(c.inst)+' · '+esc(c.date)+'</div><p style="font-size:.8rem">'+esc(c.desc)+'</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button data-img="'+k+'">🖼️ Descargar / compartir imagen</button>'+'<button class="sec" data-ln="'+k+'">🔗 Copiar enlace</button>'+'</div></div>';}).join(""):'<div class="v18-card">Aún no tienes credenciales. Termina una materia de tu temario, saca examen perfecto o gana un primer lugar.</div>';
       e.innerHTML=h+"</div>";
-      $("cx43pub").onchange=function(){var on=this.checked,up={};up["cog_creds/"+u.id+"/_pub"]=on||null;ks.forEach(function(k){up["cred_public/"+k]=on?all[k]:null;});
-        db().ref().update(up).then(function(){N(on?"🔓 Verificación pública activada":"🔒 Verificación pública desactivada");cxShowCredenciales();}).catch(function(er){N("❌ "+er.message,"#EF4444");});};
+      /* v44: publica automáticamente cualquier credencial que aún no esté en cred_public (antes dependía del interruptor) */
+      (function(){var up={};if(!all._pub)up["cog_creds/"+u.id+"/_pub"]=true;ks.forEach(function(k){up["cred_public/"+k]=all[k];});
+        if(ks.length||!all._pub) db().ref().update(up).catch(function(er){console.warn("cred pub",er);});})();
       $("cx43imp").onclick=function(){var b=this;b.disabled=!0;var L=[];try{L=(window.getCertIssued?getCertIssued():[]).filter(function(c){var w=c.user||c.u||c.userId||c.username||c.alumno;return w===u.id;});}catch(x){}
         if(!L.length){b.disabled=!1;return N("No encontramos certificados anteriores a tu nombre","#F59E0B");}
         L.reduce(function(p,c){return p.then(function(){return cxIssueCredential({kind:"certificado",ref:String(c.id||c.title||"").slice(0,100),title:c.title||c.titulo||"Certificado",desc:c.reason||c.motivo||""});});},Promise.resolve()).then(cxShowCredenciales);};
@@ -89,5 +90,5 @@
   }
   window.cxCredImage=credImage;
 
-  try{var ms=window.gMenuSections;if(ms&&ms.forEach)ms.forEach(function(s){if(s.label==="Rumbo Académico"&&!s.items.some(function(i){return i.fn==="cxShowCredenciales()";}))s.items.push({ico:"🏅",name:"Mis credenciales",desc:"Logros verificables con QR, descargables como imagen",fn:"cxShowCredenciales()"});});}catch(e){}
+  try{var ms=window._cogMenuSections||window.gMenuSections;if(ms&&ms.forEach)ms.forEach(function(s){if(s.label==="Rumbo Académico"&&!s.items.some(function(i){return i.fn==="cxShowCredenciales()";}))s.items.push({ico:"🏅",name:"Mis credenciales",desc:"Logros verificables con QR, descargables como imagen",fn:"cxShowCredenciales()"});});}catch(e){}
 })();
