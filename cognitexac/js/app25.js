@@ -154,6 +154,8 @@
     var u=window.cxNormUser(datos.user);
     if(!u||!datos.pass||!datos.name) return Promise.reject(new Error("Faltan usuario, contraseña o nombre"));
     if(!keyOk(u)) return Promise.reject(new Error("El usuario no puede llevar . # $ [ ] /"));
+    /* v45b: no pisar a un alumno que ya existe en tu escuela ni gastar cupo dos veces por el mismo usuario */
+    if(USERS[u]) return Promise.reject(new Error("Ese usuario ya existe en tu escuela"));
     var hp = window.cxHashPass ? window.cxHashPass(u,String(datos.pass)) : Promise.resolve(String(datos.pass));
     return Promise.all([leer("school_counts/"+e),leer("school_quotas/"+e),hp]).then(function(r){
       var n=r[0]||0, q=r[1]||0, passH=r[2];
