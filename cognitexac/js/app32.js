@@ -8,6 +8,39 @@
   var WORKER=(window.AI_WORKER_URL||"https://cognitexac.excelsioracademyoficial.workers.dev/").replace(/\/?$/,"/");
   function vURL(id){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"verificar.html?id="+encodeURIComponent(id);}
   function qr(url,s){return "https://api.qrserver.com/v1/create-qr-code/?size="+s+"x"+s+"&margin=8&ecc=M&data="+encodeURIComponent(url);}
+  /* v48: QR dibujado en el propio dispositivo (sin servicio externo) si la librería está cargada */
+  function qrLocal(url,s){try{if(typeof qrcode==="function"){var q=qrcode(0,"M");q.addData(url);q.make();var n=q.getModuleCount(),c=Math.max(2,Math.floor(s/(n+4)));return q.createDataURL(c,c*2);}}catch(e){}return qr(url,s);}
+  /* v48: QR en vivo. Cada 45 s pide al servidor un código firmado que caduca en 60 s y redibuja el QR.
+     Sin internet (o con el Worker anterior) queda el QR fijo con la leyenda de validez limitada. */
+  var liveTimer=null;
+  function liveStop(){if(liveTimer){clearInterval(liveTimer);liveTimer=null;}}
+  function liveStart(urlFijo){
+    liveStop();
+    var VIDA=45000, hasta=0, vivo=false, pidiendo=false;
+    function pinta(){
+      var st=$("cx48st"), arc=$("cx48arc"); if(!st||!arc) return;
+      var rest=Math.max(0,hasta-Date.now()), seg=Math.ceil(rest/1000);
+      if(vivo){st.textContent="🟢 En vivo · cambia en "+seg+" s";st.style.color="#6ee7b7";arc.setAttribute("stroke","#22C55E");arc.setAttribute("stroke-dashoffset",String(94.25*(1-rest/VIDA)));}
+      else{st.textContent=pidiendo?"Actualizando código…":"⚠️ Sin conexión · validez limitada";st.style.color=pidiendo?"#94a3b8":"#fbbf24";arc.setAttribute("stroke","#F59E0B");arc.setAttribute("stroke-dashoffset","0");}
+    }
+    function pedir(){
+      if(pidiendo) return; pidiendo=true; pinta();
+      token().then(function(t){return fetch(WORKER+"cxid/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:t})});})
+        .then(function(r){return r.json();}).then(function(j){
+          var im=$("cx48qr"); if(!im) return;
+          if(!j||!j.ok||!j.t) throw new Error("sin código");
+          im.src=qrLocal(urlFijo+"&t="+encodeURIComponent(j.t),220); vivo=true; hasta=Date.now()+VIDA;
+        }).catch(function(){var im=$("cx48qr"); if(im&&vivo) im.src=qrLocal(urlFijo,220); vivo=false; hasta=Date.now()+12000;})
+        .then(function(){pidiendo=false;pinta();});
+    }
+    liveTimer=setInterval(function(){
+      var im=$("cx48qr"); if(!im||!document.body.contains(im)) return liveStop();
+      if(document.hidden||im.offsetParent===null) return;      /* pantalla oculta: no pide códigos */
+      if(Date.now()>=hasta) pedir(); else pinta();
+    },500);
+    pedir();
+  }
+  window.cxLiveQRStop=liveStop;
   function token(){try{var u=firebase.auth().currentUser;return u?u.getIdToken():Promise.reject(new Error("Sesión no verificada"));}catch(e){return Promise.reject(e);}}
   function dt(t){try{return new Date(t).toLocaleDateString("es-MX",{day:"2-digit",month:"short",year:"numeric"});}catch(e){return "";}}
 
@@ -52,11 +85,13 @@
         '<div style="display:flex;gap:14px;padding:16px;align-items:center"><div style="width:74px;height:74px;border-radius:50%;flex:none;overflow:hidden;background:#C9A84C;color:#0B1020;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.5rem;border:3px solid '+col+'">'+(pic?'<img src="'+esc(pic)+'" style="width:100%;height:100%;object-fit:cover">':esc(ini))+'</div>'+
         '<div style="min-width:0"><div style="color:#fff;font-weight:800;font-size:1.1rem">'+esc(u.name||u.id)+'</div><div style="color:#94a3b8;font-size:.75rem">'+esc(u.escuela||"Excelsior Academy")+'</div>'+
         '<div style="color:'+(ok?"#6ee7b7":"#fca5a5")+';font-size:.75rem;margin-top:3px">'+(ok?"Suscripción vigente"+(s.until?" hasta "+dt(s.until):""):(s.reason==="vencida"?"Suscripción vencida":"Sin suscripción vigente"))+'</div></div></div>'+
-        '<div style="text-align:center;padding:4px 16px 16px"><div style="background:#fff;display:inline-block;padding:8px;border-radius:12px"><img src="'+qr(url,220)+'" width="200" height="200" alt="QR"></div>'+
-        '<div style="font-family:ui-monospace,Menlo,monospace;color:#fff;letter-spacing:.12em;font-size:1.05rem;margin-top:10px">'+esc(j.id)+'</div><div style="color:#64748b;font-size:.68rem;margin-top:4px">Escanea para verificar en tiempo real</div></div></div>';
+        '<div style="text-align:center;padding:4px 16px 16px"><div style="background:#fff;display:inline-block;padding:8px;border-radius:12px"><img id="cx48qr" src="'+qrLocal(url,220)+'" width="200" height="200" alt="QR"></div>'+
+        '<div id="cx48live" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;min-height:30px"><svg id="cx48ring" width="28" height="28" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="4"/><circle id="cx48arc" cx="18" cy="18" r="15" fill="none" stroke="#22C55E" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span id="cx48st" style="font-size:.74rem;font-weight:700;color:#94a3b8">Preparando código en vivo…</span></div>'+
+        '<div style="font-family:ui-monospace,Menlo,monospace;color:#fff;letter-spacing:.12em;font-size:1.05rem;margin-top:10px">'+esc(j.id)+'</div><div style="color:#64748b;font-size:.68rem;margin-top:4px">Escanea para verificar en tiempo real · el código cambia solo para que una captura no sirva</div></div></div>';
       h+='<div class="v18-card" style="max-width:420px;margin:14px auto 0;display:flex;gap:6px;flex-wrap:wrap"><button id="cx43dl">🖼️ Descargar / compartir</button><button class="sec" id="cx43cp">🔗 Copiar enlace</button><button class="sec" id="cx43id">📋 Copiar ID</button></div>';
-      h+='<div class="v18-card" style="max-width:420px;margin:10px auto 0;font-size:.74rem;color:var(--text2)"><b style="color:var(--text)">🔐 Verificación de cuenta por QR</b><br>La verificación por QR está <b>siempre activa</b>. Al escanearlo se muestra en <b style="color:#10B981">verde</b> si tu suscripción está vigente o en <b style="color:#EF4444">rojo</b> si no lo está, junto con tu <b>foto de perfil</b> y la <b>fecha y hora de la última vez que este QR fue verificado</b>. Solo se muestra tu foto, nombre, institución y estado; nunca tu usuario, correo ni contraseña.'+(pic?'':'<br><span style="color:#F59E0B">Aún no tienes foto de perfil: súbela en tu Perfil para que aparezca al verificarte.</span>')+'</div>';
+      h+='<div class="v18-card" style="max-width:420px;margin:10px auto 0;font-size:.74rem;color:var(--text2)"><b style="color:var(--text)">🔐 Verificación de cuenta por QR</b><br>La verificación por QR está <b>siempre activa</b>. El código de pantalla es <b>en vivo</b>: se renueva cada 45 segundos, así que una captura deja de servir en un minuto. La imagen que descargas lleva el QR fijo y al escanearla se indica que <b>no es en vivo</b>. Al escanearlo se muestra en <b style="color:#10B981">verde</b> si tu suscripción está vigente o en <b style="color:#EF4444">rojo</b> si no lo está, junto con tu <b>foto de perfil</b> y la <b>fecha y hora de la última vez que este QR fue verificado</b>. Solo se muestra tu foto, nombre, institución y estado; nunca tu usuario, correo ni contraseña.'+(pic?'':'<br><span style="color:#F59E0B">Aún no tienes foto de perfil: súbela en tu Perfil para que aparezca al verificarte.</span>')+'</div>';
       e.innerHTML=h+"</div>";
+      liveStart(url);
       function cp(t,m){try{navigator.clipboard.writeText(t);N(m);}catch(x){prompt("Copia:",t);}}
       $("cx43cp").onclick=function(){cp(url,"🔗 Enlace copiado");};
       $("cx43id").onclick=function(){cp(j.id,"📋 ID copiado");};

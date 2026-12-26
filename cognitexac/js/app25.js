@@ -217,12 +217,20 @@
       var b=this, filas=$("cx41bk").value.split(/\n/).map(function(l){return l.split(",").map(function(x){return x.trim();});}).filter(function(f){return f[0];});
       if(!filas.length) return;
       b.disabled=true; var ok=0, fallas=[];
+      /* v48 (B5): avance visible y botón para cancelar lo que falta. Las cuentas ya creadas se conservan. */
+      var hechas=0, cancelada=false, bl=$("cx41bl");
+      function avance(){ if(!bl) return; var pc=Math.round(hechas/filas.length*100);
+        bl.innerHTML='<div style="margin:8px 0 4px">Creando cuentas: <b>'+hechas+'</b> de <b>'+filas.length+'</b> ('+pc+'%)'+(cancelada?" · cancelando…":"")+'</div><div style="height:8px;border-radius:99px;background:#1e293b;overflow:hidden"><div style="height:100%;width:'+pc+'%;background:linear-gradient(90deg,#C9A84C,#22C55E)"></div></div>'+(cancelada?"":'<button class="sec" id="cx41cx" style="margin-top:8px">Cancelar las que faltan</button>');
+        var cx=$("cx41cx"); if(cx) cx.onclick=function(){ cancelada=true; avance(); }; }
+      avance();
       filas.reduce(function(pr,f){ return pr.then(function(){
+        if(cancelada) return;
+        hechas++; avance();
         var nv=NIVELES.filter(function(n){return n.toLowerCase()===(f[3]||"").toLowerCase();})[0]||"Primaria";
         if(f[8] && !modalidadDe(f[8])){ fallas.push(f[0]+": modalidad desconocida ("+f[8]+")"); return; }
         return crearEnEscuela(me,{user:f[0],pass:f[1],name:f[2],nivel:nv,fechaNac:f[4],grado:f[5],grupo:f[6],carrera:f[7],modalidad:modalidadDe(f[8])}).then(function(){ok++;},function(err){fallas.push(f[0]+": "+err.message);});
       }); },Promise.resolve()).then(function(){
-        b.disabled=false; $("cx41bl").innerHTML="✅ Creadas: "+ok+(fallas.length?"<br>❌ "+fallas.map(esc).join("<br>❌ "):"");
+        b.disabled=false; var sinHacer=filas.length-hechas; if($("cx41bl")) $("cx41bl").innerHTML="✅ Creadas: "+ok+(cancelada&&sinHacer>0?"<br>⏹ Cancelado: "+sinHacer+" sin crear":"")+(fallas.length?"<br>❌ "+fallas.map(esc).join("<br>❌ "):"");
         N("Alta masiva: "+ok+" creadas"+(fallas.length?", "+fallas.length+" con error":""), fallas.length?"#F59E0B":"#10B981"); refrescar();
       });
     };
