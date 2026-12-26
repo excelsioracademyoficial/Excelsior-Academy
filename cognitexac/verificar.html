@@ -1,52 +1,152 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#05070D">
 <title>Verificación CognitExAc</title>
+<link rel="icon" href="img/icon-192.png?v=48">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0B1020;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#e2e8f0;padding:18px}
-.c{max-width:460px;width:100%;background:#111827;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08)}
-.top{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.06)}.top img{width:40px;height:40px;border-radius:10px}.top b{color:#C9A84C;font-size:.95rem;letter-spacing:.04em}.top span{display:block;font-size:.7rem;color:#94a3b8}
-.band{padding:26px 20px 44px;text-align:center;color:#fff}
-.band.ok{background:linear-gradient(135deg,#065f46,#047857 55%,#059669)}.band.no{background:linear-gradient(135deg,#7f1d1d,#991b1b 55%,#b91c1c)}.band.nf{background:linear-gradient(135deg,#334155,#475569)}
-.seal{width:76px;height:76px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.85);font-size:2.2rem;font-weight:800}
-.st{font-size:1.35rem;font-weight:800;letter-spacing:.06em}.sub{font-size:.85rem;opacity:.9;margin-top:4px}
-.body{padding:20px}.av{width:64px;height:64px;border-radius:50%;margin:-52px auto 10px;display:flex;align-items:center;justify-content:center;background:#C9A84C;color:#0B1020;font-weight:800;font-size:1.4rem;border:4px solid #111827}
-.n{text-align:center;font-size:1.35rem;font-weight:800;color:#fff}.r{text-align:center;color:#C9A84C;font-size:.8rem;font-weight:600;margin-top:2px}
-.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.85rem}.row:last-child{border:0}.row span{color:#94a3b8}.row b{text-align:right}
-.id{font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#fff}
-.ft{padding:12px 20px 18px;font-size:.7rem;color:#64748b;text-align:center}
-.ok-t{color:#6ee7b7}.no-t{color:#fca5a5}
+/* v48 (QR en vivo) sobre v47 — Pantalla de verificación por QR (diseño 2027: negro/dorado, serio y futurista). Sin recursos externos. */
+*{box-sizing:border-box;margin:0}
+:root{--oro:#C9A84C;--oro-l:#F5E6B2;--oro-d:#8B6914;--ink:#05070D;--panel:#0C111C;--linea:rgba(255,255,255,.09);--txt:#E8ECF4;--tenue:#8F9BB3;--ok:#22C55E;--no:#EF4444;--nf:#64748B}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:16px 12px 28px;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--ink);
+background-image:radial-gradient(700px 380px at 50% -8%,rgba(201,168,76,.16),transparent 62%),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:auto,40px 40px,40px 40px}
+.c{width:100%;max-width:560px;background:linear-gradient(180deg,#0F1522,#0A0E18);border:1px solid rgba(201,168,76,.28);border-radius:26px;overflow:hidden;box-shadow:0 40px 90px -40px #000,0 0 0 1px rgba(255,255,255,.03) inset;position:relative}
+.c::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,var(--oro) 30%,var(--oro-l) 50%,var(--oro) 70%,transparent)}
+.top{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--linea)}
+.top img{width:44px;height:44px;object-fit:contain;flex:0 0 44px}
+.top b{display:block;font-size:.98rem;letter-spacing:.16em;background:linear-gradient(100deg,var(--oro-l),var(--oro) 55%,#22C55E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top span{display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);margin-top:2px}
+.top .hr{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.top .hr i{display:block;font-style:normal;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue)}
+.top .hr strong{font-size:.92rem;color:var(--oro-l)}
+/* estado */
+.st{display:flex;align-items:center;gap:12px;padding:14px 18px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.st .dot{width:14px;height:14px;border-radius:50%;flex:0 0 14px;background:currentColor;box-shadow:0 0 0 5px color-mix(in srgb,currentColor 22%,transparent),0 0 18px currentColor;animation:pulso 1.6s ease-in-out infinite}
+.st div{line-height:1.2}.st small{display:block;font-size:.7rem;font-weight:600;letter-spacing:.04em;text-transform:none;color:var(--txt);opacity:.8;margin-top:2px}
+.st.ok{color:var(--ok);background:linear-gradient(90deg,rgba(34,197,94,.16),transparent)}
+.st.no{color:var(--no);background:linear-gradient(90deg,rgba(239,68,68,.18),transparent)}
+.st.nf{color:#CBD5E1;background:linear-gradient(90deg,rgba(100,116,139,.22),transparent)}
+.st .big{font-size:clamp(1.05rem,4.6vw,1.4rem)}
+@keyframes pulso{50%{opacity:.55}}
+/* v48: QR en vivo / impreso / vencido */
+.lv{display:flex;align-items:center;gap:10px;margin:12px 14px 0;padding:11px 14px;border-radius:14px;font-size:.84rem;font-weight:700;line-height:1.3;border:1px solid}
+.lv b{display:block;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.lv span{font-weight:600;opacity:.9}
+.lv i{font-style:normal;font-size:1.35rem;line-height:1}
+.lv.vivo{color:#86EFAC;background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.5)}
+.lv.imp{color:#FDE68A;background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.45)}
+.lv.rep{color:#FECACA;background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.6)}
+.st.am{color:#FBBF24;background:linear-gradient(90deg,rgba(245,158,11,.18),transparent)}
+/* identidad */
+.id{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:20px 18px 16px}
+.ph{position:relative;width:clamp(132px,38vw,190px);aspect-ratio:1;border-radius:22px;background:#111827;overflow:hidden;box-shadow:0 0 0 2px var(--oro),0 0 0 7px rgba(201,168,76,.12),0 20px 40px -18px #000}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .sin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;color:#FCA5A5;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:repeating-linear-gradient(135deg,rgba(239,68,68,.12) 0 10px,transparent 10px 20px)}
+.ph .sin b{font-size:2.4rem;line-height:1;color:#E2E8F0;letter-spacing:.04em}
+.ph::after{content:"";position:absolute;left:0;right:0;height:38%;top:-40%;background:linear-gradient(180deg,transparent,rgba(245,230,178,.22),transparent);animation:escan 3.2s linear infinite;pointer-events:none}
+@keyframes escan{to{top:110%}}
+.who .rol{display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#0B0F1A;background:linear-gradient(135deg,var(--oro-d),var(--oro),var(--oro-l));border-radius:999px;padding:4px 10px}
+.who h1{font-size:clamp(1.3rem,5.6vw,1.9rem);line-height:1.12;margin:9px 0 6px;color:#fff;letter-spacing:-.01em;overflow-wrap:anywhere}
+.who p{font-size:.86rem;color:var(--tenue);line-height:1.35}
+@media(max-width:400px){.id{grid-template-columns:1fr;justify-items:center;text-align:center}}
+/* última verificación: lo MÁS notorio */
+.uv{margin:0 14px;padding:16px 16px 14px;border-radius:20px;border:1px solid rgba(201,168,76,.5);background:linear-gradient(135deg,rgba(201,168,76,.16),rgba(201,168,76,.04));position:relative}
+.uv.alerta{border-color:rgba(239,68,68,.75);background:linear-gradient(135deg,rgba(239,68,68,.2),rgba(239,68,68,.05))}
+.uv .t{font-size:.66rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--oro-l)}
+.uv .hace{font-size:clamp(1.9rem,9vw,2.9rem);font-weight:900;line-height:1.05;margin:6px 0 4px;color:#fff;letter-spacing:-.02em}
+.uv .fh{font-size:.92rem;color:var(--txt);font-variant-numeric:tabular-nums}
+.uv .veces{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.uv .veces span{font-size:.78rem;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(8,11,20,.6);border:1px solid var(--linea)}
+.uv .veces span b{color:var(--oro-l)}
+.uv .av{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.5);color:#FECACA;font-size:.84rem;font-weight:700;line-height:1.35}
+/* datos */
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px}
+.g div{background:rgba(255,255,255,.04);border:1px solid var(--linea);border-radius:16px;padding:12px 8px;text-align:center}
+.g b{display:block;font-size:clamp(1.25rem,6vw,1.7rem);font-weight:900;color:var(--oro-l);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.g b.txt{font-size:clamp(.82rem,3.6vw,1rem);line-height:1.2;padding:4px 0}
+.g span{display:block;font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);margin-top:5px;line-height:1.25}
+@media(max-width:430px){.g{grid-template-columns:repeat(2,1fr)}}
+.rows{padding:2px 18px 10px}
+.row{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--linea);font-size:.88rem}
+.row:last-child{border:0}.row span{color:var(--tenue)}.row b{text-align:right;overflow-wrap:anywhere}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em}
+.ok-t{color:#86EFAC}.no-t{color:#FCA5A5}
+.ft{padding:12px 18px 18px;border-top:1px solid var(--linea);font-size:.72rem;color:var(--tenue);text-align:center;line-height:1.5}
+.ft img{width:34px;height:34px;object-fit:contain;display:block;margin:0 auto 6px;opacity:.9}
+.carg{padding:54px 18px;text-align:center;color:var(--tenue);font-size:.9rem;letter-spacing:.12em;text-transform:uppercase}
+.carg i{display:block;width:44px;height:44px;margin:0 auto 14px;border-radius:50%;border:3px solid rgba(201,168,76,.25);border-top-color:var(--oro);animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.msg{padding:26px 18px 30px;text-align:center}.msg p{color:var(--tenue);font-size:.92rem;line-height:1.5;max-width:38ch;margin:0 auto}
+@media(min-width:900px){body{padding-top:28px}.c{max-width:640px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{body{background:#fff}.ph::after{display:none}}
 </style></head>
-<body><div class="c"><div class="top"><img src="img/cognitexac-logo.jpg" alt=""><div><b>COGNITEXAC</b><span>Verificación oficial de identidad académica</span></div></div><div id="r"><div class="band nf"><div class="sub">Verificando…</div></div></div></div>
+<body><main class="c"><header class="top"><img src="img/cognitexac-cerebro-160.webp" alt="" width="44" height="44"><div><b>COGNITEXAC</b><span>Verificación de identidad</span></div><div class="hr" id="hr" hidden><i>Hora del servidor</i><strong id="hrT"></strong></div></header><div id="r"><div class="carg"><i></i>Verificando…</div></div></main>
 <script>
 (function(){
   var W="https://cognitexac.excelsioracademyoficial.workers.dev/";
+  var TZ="America/Mexico_City";
   var q=new URLSearchParams(location.search), r=document.getElementById("r");
   function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-  function d(t){try{return new Date(t).toLocaleDateString("es-MX",{day:"2-digit",month:"long",year:"numeric"});}catch(x){return "";}}
-  function nf(msg){r.innerHTML='<div class="band nf"><div class="seal">?</div><div class="st">NO ENCONTRADO</div><div class="sub">'+e(msg)+'</div></div><div class="ft">Si recibiste esta credencial, solicita al titular que la verifique de nuevo.</div>';}
+  function fmt(t,o){try{o.timeZone=TZ;return new Date(t).toLocaleString("es-MX",o);}catch(x){try{return new Date(t).toLocaleString("es-MX");}catch(y){return "";}}}
+  function dh(t){return fmt(t,{weekday:"long",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+  function d(t){return fmt(t,{day:"2-digit",month:"long",year:"numeric"});}
+  function hm(t){return fmt(t,{hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+  function hace(ms){var s=Math.max(0,Math.round(ms/1000));if(s<60)return "hace "+s+" s";var m=Math.round(s/60);if(m<60)return "hace "+m+" min";var h=Math.floor(m/60);if(h<24)return "hace "+h+" h "+(m%60)+" min";var di=Math.floor(h/24);if(di===1)return "ayer";if(di<31)return "hace "+di+" días";var me=Math.floor(di/30);return me<12?("hace "+me+(me===1?" mes":" meses")):("hace más de "+Math.floor(di/365)+(di<730?" año":" años"));}
+  function num(v){return (typeof v==="number"&&isFinite(v))?String(v):"—";}
+  function hora(t){var h=document.getElementById("hr");if(!h)return;document.getElementById("hrT").textContent=hm(t);h.hidden=false;}
+  /* Misma respuesta genérica para ID inexistente, inválido, alterado o vencido */
+  function nf(){r.innerHTML='<div class="st nf"><i class="dot"></i><div><span class="big">No verificado</span><small>No fue posible validar este código</small></div></div><div class="msg"><p>El código no existe, no es válido o ya venció. Pide a la persona que abra su <b>ID CognitExAc</b> en la plataforma y vuelve a escanear.</p></div><div class="ft">Una captura de pantalla no sustituye esta verificación.</div>';}
+  function red(){r.innerHTML='<div class="st nf"><i class="dot"></i><div><span class="big">Sin conexión</span><small>No se pudo consultar ahora</small></div></div><div class="msg"><p>Revisa tu conexión a internet y vuelve a escanear el código.</p></div>';}
+
+  /* v48: código en vivo vencido — no se muestra ningún dato ni se da por válido */
+  function vencido(t){if(t)hora(t);r.innerHTML='<div class="st am"><i class="dot"></i><div><span class="big">Código vencido</span><small>Este QR en vivo ya caducó</small></div></div><div class="msg"><p>Pide a la persona que abra su <b>ID CognitExAc</b> en la plataforma y escanea el código que aparece <b>en su pantalla en ese momento</b>. Una captura o una foto del QR deja de servir en un minuto.</p></div><div class="ft">No se mostró ni se registró ningún dato.</div>';}
   var id=(q.get("id")||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,24);
+  var tk=(q.get("t")||"").replace(/[^0-9a-f.]/g,"").slice(0,40);
   if(id){
-    fetch(W+"cxid/verify?id="+encodeURIComponent(id),{cache:"no-store"}).then(function(x){return x.json();}).then(function(j){
-      if(!j||!j.found) return nf("Este ID no está registrado en CognitExAc o fue alterado.");
-      var ok=!!j.active, ini=(j.name||"?").split(/\s+/).map(function(w){return w[0]||"";}).slice(0,2).join("").toUpperCase();
+    fetch(W+"cxid/verify?id="+encodeURIComponent(id)+(q.has("t")?"&t="+encodeURIComponent(tk):""),{cache:"no-store",referrerPolicy:"no-referrer"}).then(function(x){return x.json();}).then(function(j){
+      if(!j||!j.found) return nf();
+      if(j.live==="vencido") return vencido(Number(j.serverTime)||0);
+      var lv=j.live==="vivo"?(j.reused?'<div class="lv rep"><i>⚠</i><div><b>Código en vivo ya usado</b><span>Este mismo código ya se había verificado. Pide que esperen a que el QR cambie (menos de un minuto) y vuelve a escanear.</span></div></div>':'<div class="lv vivo"><i>✔</i><div><b>Verificado en vivo</b><span>El código se generó hace menos de un minuto en la plataforma.</span></div></div>')
+        :j.live==="impreso"?'<div class="lv imp"><i>🖨</i><div><b>QR impreso · no en vivo</b><span>Puede ser una tarjeta, una imagen o una captura. Para confirmar que es la persona, pide que abra su ID en la plataforma.</span></div></div>':'';
+      var ok=!!j.active, ahora=Number(j.serverTime||j.checkedAt)||Date.now();
+      var ini=(j.name||"?").split(/\s+/).map(function(w){return w[0]||"";}).slice(0,2).join("").toUpperCase();
       var why=j.reason==="vencida"?"Suscripción vencida":j.reason==="suspendida"?"Cuenta suspendida":"Sin suscripción vigente";
-      r.innerHTML='<div class="band '+(ok?"ok":"no")+'"><div class="seal">'+(ok?"✓":"✕")+'</div><div class="st">'+(ok?"USUARIO ACTIVO":"USUARIO NO ACTIVO")+'</div><div class="sub">'+(ok?"Suscripción vigente":why)+'</div></div>'+
-        '<div class="body"><div class="av">'+e(ini)+'</div><div class="n">'+e(j.name)+'</div><div class="r">'+e(j.role)+'</div><div style="margin-top:14px">'+
-        '<div class="row"><span>ID CognitExAc</span><b class="id">'+e(j.id)+'</b></div>'+
-        '<div class="row"><span>Institución</span><b>'+e(j.inst)+'</b></div>'+
-        '<div class="row"><span>Estado</span><b class="'+(ok?"ok-t":"no-t")+'">'+(ok?"Activo"+(j.plan?" · "+e(j.plan):""):"No activo")+'</b></div>'+
-        (j.until?'<div class="row"><span>'+(ok?"Vigente hasta":"Venció el")+'</span><b>'+d(j.until)+'</b></div>':'')+
-        '<div class="row"><span>Registrado desde</span><b>'+d(j.since)+'</b></div></div></div>'+
-        '<div class="ft">Consultado en tiempo real el '+e(new Date(j.checkedAt||Date.now()).toLocaleString("es-MX"))+'.<br>ID protegido con firma digital. Una captura de pantalla no sustituye esta verificación.</div>';
-    }).catch(function(){nf("No se pudo verificar ahora. Intenta de nuevo.");});
+      var foto=j.photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(j.photo);
+      var prev=Number(j.lastVerified)||0, dif=prev?ahora-prev:0, veces=Number(j.timesVerified)||1;
+      var reciente=prev&&dif<120000; /* se escaneó hace menos de 2 minutos */
+      hora(ahora);
+      r.innerHTML=
+        '<div class="st '+(ok?"ok":"no")+'"><i class="dot"></i><div><span class="big">'+(ok?"Usuario activo":"Usuario NO activo")+'</span><small>'+(ok?"Suscripción vigente"+(j.plan?" · "+e(j.plan):""):why)+'</small></div></div>'+
+        lv+
+        '<section class="id"><div class="ph">'+(foto?'<img src="'+e(j.photo)+'" alt="Foto de perfil registrada en la plataforma">':'<div class="sin"><b>'+e(ini)+'</b>Sin foto registrada<br>Pide una identificación</div>')+'</div>'+
+        '<div class="who"><span class="rol">'+e(j.role||"Alumno")+'</span><h1>'+e(j.name)+'</h1><p>'+e(j.inst||"")+'</p></div></section>'+
+        '<section class="uv'+(reciente?" alerta":"")+'"><div class="t">Última verificación de este QR</div>'+
+          (prev?'<div class="hace">'+e(hace(dif))+'</div><div class="fh">'+e(dh(prev))+'</div>':'<div class="hace">Primera vez</div><div class="fh">Este QR no se había verificado antes</div>')+
+          '<div class="veces"><span>Verificado <b>'+e(veces)+'</b> '+(veces===1?"vez":"veces")+' en total</span><span>Esta consulta: <b>'+e(hm(ahora))+'</b></span></div>'+
+          (reciente?'<div class="av">⚠ Este mismo QR se verificó '+e(hace(dif))+'. Confirma que la persona frente a ti es la de la foto.</div>':'')+
+        '</section>'+
+        '<section class="g"><div><b>'+num(j.age)+'</b><span>Edad (años)</span></div><div><b class="txt">'+(j.grade?e(j.grade):"—")+'</b><span>Grado escolar</span></div><div><b>'+num(j.days)+'</b><span>Días con sesión</span></div><div><b>'+num(j.bestStreak)+'</b><span>Mayor racha (días)</span></div></section>'+
+        '<section class="rows">'+
+          '<div class="row"><span>ID CognitExAc</span><b class="mono">'+e(j.id)+'</b></div>'+
+          '<div class="row"><span>Estado</span><b class="'+(ok?"ok-t":"no-t")+'">'+(ok?"Activo":"No activo")+'</b></div>'+
+          (j.until?'<div class="row"><span>'+(ok?"Vigente hasta":"Venció el")+'</span><b>'+e(d(j.until))+'</b></div>':'')+
+          (j.lastDay?'<div class="row"><span>Última sesión en la plataforma</span><b>'+e(d(j.lastDay+"T12:00:00"))+'</b></div>':'')+
+          '<div class="row"><span>Registrado desde</span><b>'+e(d(j.since))+'</b></div>'+
+        '</section>'+
+        '<div class="ft"><img src="img/excelsior-sello-160.webp" alt="" width="34" height="34">Consultado en tiempo real · hora del centro de México.<br>ID protegido con firma digital del servidor. Una captura de pantalla no sustituye esta verificación.</div>';
+    }).catch(red);
     return;
   }
   var c=(q.get("c")||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);
-  if(!c) return nf("Código no válido.");
-  fetch(W+"cred/verify?c="+encodeURIComponent(c)).then(function(x){return x.json();}).then(function(j){
-    if(!j||!j.ok) return nf("La credencial no existe, fue alterada o su titular desactivó la verificación.");
+  if(!c) return nf();
+  fetch(W+"cred/verify?c="+encodeURIComponent(c),{cache:"no-store",referrerPolicy:"no-referrer"}).then(function(x){return x.json();}).then(function(j){
+    if(!j||!j.ok) return nf();
     var k=j.cred;
-    r.innerHTML='<div class="band ok"><div class="seal">✓</div><div class="st">LOGRO VERIFICADO</div><div class="sub">Firma digital válida</div></div><div class="body"><div class="n" style="margin-top:6px">'+e(k.name)+'</div><div class="r">'+e(k.title)+'</div><div style="margin-top:14px"><div class="row"><span>Institución</span><b>'+e(k.inst)+'</b></div><div class="row"><span>Fecha</span><b>'+e(k.date)+'</b></div><div class="row"><span>Folio</span><b class="id">'+e(c)+'</b></div></div></div>';
-  }).catch(function(){nf("No se pudo verificar ahora.");});
+    r.innerHTML='<div class="st ok"><i class="dot"></i><div><span class="big">Logro verificado</span><small>Firma digital válida</small></div></div>'+
+      '<section class="id" style="grid-template-columns:1fr"><div class="who"><span class="rol">Credencial</span><h1>'+e(k.name)+'</h1><p>'+e(k.title)+'</p></div></section>'+
+      '<section class="rows"><div class="row"><span>Institución</span><b>'+e(k.inst)+'</b></div><div class="row"><span>Fecha</span><b>'+e(k.date)+'</b></div><div class="row"><span>Folio</span><b class="mono">'+e(c)+'</b></div></section>'+
+      '<div class="ft"><img src="img/excelsior-sello-160.webp" alt="" width="34" height="34">Credencial firmada digitalmente por el servidor de CognitExAc.</div>';
+  }).catch(red);
 })();
 </script></body></html>
