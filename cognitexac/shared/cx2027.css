@@ -1,0 +1,116 @@
+/* =====================================================================
+   CX2027 — Diseño 2027 compartido (fase 1)
+   Un solo archivo para el sitio web (raíz) y la plataforma (/cognitexac/).
+   Solo AGREGA una capa visual: no cambia ids, clases ni lógica.
+   Para regresar al diseño anterior basta quitar la línea <link> de este archivo.
+   ===================================================================== */
+
+/* ---------- 1) TOKENS COMUNES ---------- */
+:root{
+  --cx27-ink:#05070D; --cx27-bg:#080B14; --cx27-bg2:#0E1422; --cx27-panel:#111827;
+  --cx27-glass:rgba(255,255,255,.045); --cx27-glass-2:rgba(255,255,255,.075);
+  --cx27-line:rgba(255,255,255,.09); --cx27-line-oro:rgba(201,168,76,.32);
+  --cx27-oro:#C9A84C; --cx27-oro-l:#F5E6B2; --cx27-oro-d:#8B6914;
+  --cx27-verde:#22C55E; --cx27-verde-d:#15803D;      /* verde del logo de CognitExAc */
+  --cx27-texto:#E8ECF4; --cx27-tenue:#94A3B8;
+  --cx27-grad-oro:linear-gradient(135deg,#8B6914 0%,#C9A84C 45%,#F5E6B2 100%);
+  --cx27-grad-duo:linear-gradient(100deg,#F5E6B2 0%,#C9A84C 38%,#22C55E 100%);  /* oro → verde (CognitExAc) */
+  --cx27-r-sm:10px; --cx27-r:16px; --cx27-r-lg:24px; --cx27-r-pill:999px;
+  --cx27-sombra:0 24px 60px -28px rgba(0,0,0,.75);
+  --cx27-brillo:0 0 0 1px rgba(201,168,76,.22),0 18px 50px -24px rgba(201,168,76,.45);
+  --cx27-font-h:"Outfit","Segoe UI",system-ui,sans-serif;
+  --cx27-font-b:"Manrope","Segoe UI",system-ui,sans-serif;
+  --cx27-ease:cubic-bezier(.22,1,.36,1);
+}
+
+/* ---------- 2) BASE COMÚN ---------- */
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+::selection{background:rgba(201,168,76,.38);color:#fff}
+html{scrollbar-color:rgba(201,168,76,.55) #0a0e18;scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0a0e18}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#8B6914,#C9A84C);border-radius:999px;border:2px solid #0a0e18}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cx27-oro-l);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+
+/* ---------- 3) PLATAFORMA CognitExAc ---------- */
+/* 3.1 paleta más profunda y limpia (solo retoca las variables que ya usa la plataforma) */
+html[data-theme=dark]{
+  --bg:#080B14; --bg2:#0E1422; --nav:rgba(8,11,20,.78);
+  --card:rgba(255,255,255,.045); --border:rgba(255,255,255,.1);
+  --text:#E8ECF4; --text2:rgba(232,236,244,.62); --inp:rgba(255,255,255,.055);
+}
+html[data-theme=dark] body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(900px 480px at 8% -6%,rgba(201,168,76,.10),transparent 62%),
+    radial-gradient(760px 420px at 96% 0,rgba(34,197,94,.08),transparent 60%),
+    linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:auto,auto,44px 44px,44px 44px;
+  background-attachment:fixed;
+}
+/* 3.2 barra superior de cristal con filo dorado → verde */
+html[data-theme] .nav{-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,rgba(201,168,76,.7) 22%,rgba(34,197,94,.55) 78%,transparent) 1}
+.nav-ico.cx27-navico{width:42px;height:42px;background:none!important;border-radius:0;box-shadow:none}
+.nav-ico.cx27-navico .cx40-logo{width:42px;height:42px}
+.cx40-logo.cx27-cerebro{border-radius:0!important;filter:drop-shadow(0 0 10px rgba(201,168,76,.35))}
+.cx40-logo.cx27-sello{border-radius:50%;background:#0B0F1A}
+.nav-brand{font-family:var(--cx27-font-h);letter-spacing:.01em}
+/* 3.3 pantalla de inicio de sesión (misma estructura, solo acabado) */
+.cx27-login-logos{margin:2px auto 10px!important}
+.cx27-logo-full{display:block;width:min(100%,310px);height:auto;margin:0 auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,.45))}
+html[data-theme=light] .cx27-login-logos{background:linear-gradient(135deg,#0B0F1A,#131B2E);border-radius:16px;padding:14px 12px;box-shadow:inset 0 0 0 1px rgba(201,168,76,.35)}
+#sc-login #lTitle{font-family:var(--cx27-font-h);font-size:1.02rem;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.lg9-card{border:1px solid var(--cx27-line);border-radius:var(--cx27-r-lg)!important;box-shadow:var(--cx27-sombra),inset 0 1px 0 rgba(255,255,255,.07)!important}
+.lg9-card::before{border-radius:inherit}
+#sc-login .inp2,#sc-login .lg9-inp{border-radius:14px;border-width:1px;transition:border-color .2s,box-shadow .2s,background .2s}
+#sc-login .inp2:focus,#sc-login .lg9-inp:focus{outline:0;border-color:var(--cx27-oro);box-shadow:0 0 0 4px rgba(201,168,76,.16)}
+#sc-login .lbtn2.lg9-btn{border-radius:14px;font-family:var(--cx27-font-h);letter-spacing:.02em;position:relative;overflow:hidden;transition:transform .2s var(--cx27-ease),box-shadow .2s}
+#sc-login .lbtn2.lg9-btn:hover{transform:translateY(-1px);box-shadow:0 14px 34px -14px rgba(201,168,76,.75)}
+#sc-login .lbtn2.lg9-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s var(--cx27-ease);pointer-events:none}
+#sc-login .lbtn2.lg9-btn:hover::after{transform:translateX(120%)}
+.cx27-ea-link{display:flex;align-items:center;gap:12px;margin:14px 0 2px;padding:10px 12px;border-radius:16px;text-decoration:none;text-align:left;background:linear-gradient(135deg,#0B0F1A,#131B2E);border:1px solid var(--cx27-line-oro);color:#fff;transition:transform .2s var(--cx27-ease),border-color .2s,box-shadow .2s}
+.cx27-ea-link:hover{transform:translateY(-2px);border-color:var(--cx27-oro);box-shadow:var(--cx27-brillo)}
+.cx27-ea-link img{width:44px;height:44px;flex:0 0 44px;object-fit:contain}
+.cx27-ea-link b{display:block;font-family:var(--cx27-font-h);font-size:.86rem;letter-spacing:.06em;text-transform:uppercase;background:var(--cx27-grad-oro);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cx27-ea-link small{display:block;font-size:.7rem;color:rgba(255,255,255,.7);line-height:1.35;margin-top:1px}
+/* 3.4 tarjetas y botones generales de la plataforma */
+html[data-theme=dark] .card{border-radius:18px;border-color:var(--cx27-line);background:var(--cx27-glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+html[data-theme] .nb{border-radius:12px;transition:transform .15s var(--cx27-ease),border-color .2s,background .2s}
+html[data-theme] .nb:hover{transform:translateY(-1px);border-color:var(--cx27-line-oro)}
+html[data-theme] #cogMenuFab{border-radius:14px!important;font-family:var(--cx27-font-h)}
+.dhello{font-family:var(--cx27-font-h);letter-spacing:-.01em}
+
+/* ---------- 4) SITIO WEB Excelsior Academy ---------- */
+/* (el sitio no usa data-theme, por eso estos selectores no tocan a la plataforma) */
+html:not([data-theme]) body{background-color:var(--cx27-ink)}
+html:not([data-theme]) nav{-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid transparent!important;border-image:linear-gradient(90deg,transparent,rgba(201,168,76,.75) 20%,rgba(245,230,178,.9) 50%,rgba(201,168,76,.75) 80%,transparent) 1}
+html:not([data-theme]) .xa-brand-mark{background:none!important;border:0!important;box-shadow:none!important;width:54px;height:54px;flex-basis:54px;overflow:visible}
+html:not([data-theme]) .xa-brand-mark::before,html:not([data-theme]) .xa-brand-mark::after{display:none!important}
+html:not([data-theme]) .xa-brand-mark img{width:100%;filter:drop-shadow(0 0 10px rgba(201,168,76,.4))}
+@media(max-width:820px){html:not([data-theme]) .xa-brand-mark{width:44px;height:44px;flex-basis:44px}}
+html:not([data-theme]) .xa-cx-logo{object-fit:contain;filter:drop-shadow(0 0 8px rgba(34,197,94,.35))}
+html:not([data-theme]) .xa-hero-logo{filter:drop-shadow(0 14px 34px rgba(201,168,76,.28))}
+html:not([data-theme]) .hero{background-image:
+    radial-gradient(900px 520px at 10% 0,rgba(201,168,76,.12),transparent 60%),
+    radial-gradient(700px 460px at 100% 30%,rgba(34,197,94,.07),transparent 62%),
+    linear-gradient(rgba(255,255,255,.024) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.024) 1px,transparent 1px);
+  background-size:auto,auto,48px 48px,48px 48px}
+html:not([data-theme]) .hero h1{font-family:var(--cx27-font-h);letter-spacing:-.025em}
+html:not([data-theme]) .bg,html:not([data-theme]) .bo{border-radius:var(--cx27-r-pill)!important;transition:transform .22s var(--cx27-ease),box-shadow .22s,border-color .22s!important}
+html:not([data-theme]) .bg:hover{transform:translateY(-2px);box-shadow:0 18px 40px -16px rgba(201,168,76,.8)}
+html:not([data-theme]) .bo:hover{transform:translateY(-2px);border-color:var(--cx27-oro)!important}
+html:not([data-theme]) .xa-hero-card{border:1px solid var(--cx27-line-oro);box-shadow:var(--cx27-sombra),inset 0 1px 0 rgba(255,255,255,.08)}
+html:not([data-theme]) .pcard,html:not([data-theme]) .tcard,html:not([data-theme]) .perscard,html:not([data-theme]) .mcard,html:not([data-theme]) .stcard,html:not([data-theme]) .vcard,html:not([data-theme]) .cogfeat,html:not([data-theme]) .cog-feat,html:not([data-theme]) .plan{transition:transform .25s var(--cx27-ease),box-shadow .25s,border-color .25s}
+html:not([data-theme]) .pcard:hover,html:not([data-theme]) .tcard:hover,html:not([data-theme]) .perscard:hover,html:not([data-theme]) .mcard:hover,html:not([data-theme]) .vcard:hover,html:not([data-theme]) .cogfeat:hover,html:not([data-theme]) .cog-feat:hover{transform:translateY(-4px);box-shadow:var(--cx27-brillo)}
+/* el logo completo de CognitExAc en su sección */
+html:not([data-theme]) #cognitexac>img{width:min(86%,460px);height:auto;display:block;margin:6px auto 18px;border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 16px 40px rgba(34,197,94,.22))}
+html:not([data-theme]) #cognitexac h2 span{background:var(--cx27-grad-duo);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* temáticas: en celular el sitio tiene una barra fija abajo; la escena se apoya encima */
+@media(max-width:820px){
+  html:not([data-theme]) .cxt-abajo{bottom:62px}
+  html:not([data-theme]) .cxt-chip{bottom:72px}
+  html:not([data-theme]) .cxt-chip:not(.cxt-chip-min){bottom:150px}
+}

@@ -1,0 +1,84 @@
+/* CX-TEMAS v1 (2027) — estilos del motor único de temáticas. Va junto con cx-temas.js */
+.cxt-raiz{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;contain:strict;--cxt-glow:#C9A84C}
+.cxt-raiz *{pointer-events:none}
+.cxt-velo{position:absolute;inset:0;background:radial-gradient(120% 60% at 50% 0,color-mix(in srgb,var(--cxt-glow) 12%,transparent),transparent 60%),linear-gradient(0deg,color-mix(in srgb,var(--cxt-glow) 14%,transparent),transparent 26%)}
+.cxt-cielo{position:absolute;inset:0;width:100%;height:100%}
+.cxt-arriba{position:absolute;top:0;left:0;right:0;height:64px}
+.cxt-abajo{position:absolute;left:0;right:0;bottom:0;height:clamp(120px,22vh,190px)}
+.cxt-suelo{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(34px,6vh,58px);display:block;filter:drop-shadow(0 -4px 14px rgba(0,0,0,.25))}
+.cxt-izq,.cxt-der{position:absolute;bottom:clamp(8px,1.6vh,18px);display:flex;align-items:flex-end;gap:6px;transform-origin:bottom left}
+.cxt-izq{left:8px}.cxt-der{right:8px;transform-origin:bottom right;flex-direction:row}
+.cxt-p{display:block;flex:0 0 auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+@media(max-width:900px){.cxt-izq,.cxt-der{transform:scale(.72)}}
+@media(max-width:560px){.cxt-izq,.cxt-der{transform:scale(.52);gap:4px}.cxt-izq{left:4px}.cxt-der{right:4px}.cxt-arriba{height:44px}.cxt-der>.cxt-p:nth-child(n+3),.cxt-izq>.cxt-p:nth-child(n+4){display:none}}
+
+/* piezas con vida */
+.cxt-luz{animation:cxtParp 1.3s ease-in-out infinite alternate}
+.cxt-estrella{transform-box:fill-box;transform-origin:center;animation:cxtPulso 2.2s ease-in-out infinite}
+.cxt-llama{transform-box:fill-box;transform-origin:50% 100%;animation:cxtLlama .9s ease-in-out infinite alternate}
+.cxt-halo{animation:cxtHalo 1.8s ease-in-out infinite alternate}
+.cxt-brillo{animation:cxtHalo 1.4s ease-in-out infinite alternate}
+.cxt-brilla{animation:cxtBrilla 3s ease-in-out infinite}
+.cxt-flota{animation:cxtFlota 3.6s ease-in-out infinite}
+.cxt-mece{transform-origin:50% 100%;animation:cxtMece 3.2s ease-in-out infinite alternate}
+.cxt-late{animation:cxtLate 1.2s ease-in-out infinite}
+.cxt-ondea{transform-box:fill-box;transform-origin:0 50%;animation:cxtOndea 2.4s ease-in-out infinite alternate}
+.cxt-campana{transform-box:fill-box;transform-origin:50% 0;animation:cxtMece 1.6s ease-in-out infinite alternate}
+.cxt-humo{animation:cxtHumo 2.6s ease-out infinite}
+.cxt-alas{transform-box:fill-box;transform-origin:100% 50%;animation:cxtAla .5s ease-in-out infinite alternate}
+.cxt-alas-d{transform-origin:0 50%}
+@keyframes cxtParp{from{opacity:.3}to{opacity:1;filter:drop-shadow(0 0 5px currentColor)}}
+@keyframes cxtPulso{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@keyframes cxtLlama{from{transform:scale(1,.9) skewX(-4deg)}to{transform:scale(.9,1.12) skewX(5deg)}}
+@keyframes cxtHalo{from{opacity:.55}to{opacity:1}}
+@keyframes cxtBrilla{0%,100%{filter:drop-shadow(0 6px 10px rgba(0,0,0,.35)) brightness(1)}50%{filter:drop-shadow(0 0 14px var(--cxt-glow)) brightness(1.15)}}
+@keyframes cxtFlota{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes cxtMece{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes cxtLate{0%,100%{transform:scale(1)}30%{transform:scale(1.12)}60%{transform:scale(.97)}}
+@keyframes cxtOndea{from{transform:skewY(-3deg) scaleX(1)}to{transform:skewY(4deg) scaleX(.95)}}
+@keyframes cxtHumo{from{transform:translate(0,0);opacity:.75}to{transform:translate(-22px,-14px);opacity:0}}
+@keyframes cxtAla{from{transform:scaleX(1)}to{transform:scaleX(.35)}}
+
+/* luces navideñas */
+.cxt-luces{position:absolute;inset:0 0 auto 0;height:40px}
+.cxt-cable{position:absolute;inset:0;width:100%;height:30px}
+.cxt-focos{position:absolute;inset:0;display:flex;justify-content:space-around;padding:0 1%}
+.cxt-focos i{display:block;width:10px;height:15px;margin-top:var(--y,10px);border-radius:50% 50% 46% 46%;background:var(--c);color:var(--c);box-shadow:0 0 12px var(--c),inset 0 2px 2px rgba(255,255,255,.55);animation:cxtParp 1.25s ease-in-out infinite alternate}
+@media(max-width:560px){.cxt-focos i:nth-child(2n){display:none}}
+/* papel picado */
+.cxt-papel{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;gap:3px;padding:0 4px;border-top:2px solid rgba(255,255,255,.55)}
+.cxt-papel b{flex:1 1 0;max-width:86px;height:clamp(34px,6vh,54px);transform-origin:top center;animation:cxtMece 2.6s ease-in-out infinite alternate;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.cxt-papel svg{width:100%;height:100%;display:block}
+@media(max-width:560px){.cxt-papel b:nth-child(n+9){display:none}}
+/* banderines */
+.cxt-banderines{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-around;border-top:2px solid rgba(255,255,255,.5)}
+.cxt-banderines b{width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid var(--c);transform-origin:top center;animation:cxtMece 2.2s ease-in-out infinite alternate;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+@media(max-width:560px){.cxt-banderines b{border-left-width:9px;border-right-width:9px;border-top-width:18px}.cxt-banderines b:nth-child(n+12){display:none}}
+/* telarañas, niebla, estrella de Belén */
+.cxt-tela{position:absolute;top:0;width:clamp(70px,12vw,130px)}.cxt-tela svg{width:100%;height:auto;display:block}
+.cxt-tela-i{left:0}.cxt-tela-d{right:0;transform:scaleX(-1)}
+.cxt-niebla{position:absolute;left:-20%;right:-20%;bottom:0;height:34vh;background:radial-gradient(60% 100% at 30% 100%,rgba(148,163,184,.22),transparent 70%),radial-gradient(50% 90% at 75% 100%,rgba(168,85,247,.16),transparent 70%);animation:cxtNiebla 14s ease-in-out infinite alternate}
+@keyframes cxtNiebla{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+.cxt-belen{position:absolute;top:6px;right:9%;filter:drop-shadow(0 0 18px #fde047)}
+/* año nuevo: número del año y cuenta regresiva */
+.cxt-anio{display:flex;flex-direction:column;align-items:flex-start;line-height:1;filter:none}
+.cxt-anio-n{font:900 clamp(54px,9vw,96px)/.9 "Outfit","Segoe UI",system-ui,sans-serif;letter-spacing:-.03em;background:linear-gradient(180deg,#fff7d6,#facc15 45%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(250,204,21,.55))}
+.cxt-anio-c{margin-top:6px;font:700 13px/1.2 "Manrope","Segoe UI",system-ui,sans-serif;color:#fff;background:rgba(8,11,20,.72);border:1px solid rgba(250,204,21,.45);border-radius:999px;padding:5px 10px;font-variant-numeric:tabular-nums}
+/* listón de texto */
+.cxt-liston{align-self:flex-end;margin-bottom:6px;font:800 12px/1.2 "Manrope","Segoe UI",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(8,11,20,.74);border:1px solid color-mix(in srgb,var(--cxt-glow) 60%,transparent);border-radius:999px;padding:7px 12px;white-space:nowrap;filter:none}
+/* fecha sobria: solo velas */
+.cxt-sobrio .cxt-velo{background:linear-gradient(0deg,rgba(15,23,42,.35),transparent 30%)}
+
+/* aviso + interruptor (lo único que sí recibe clics) */
+.cxt-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:61;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 20px);padding:6px 6px 6px 12px;border-radius:999px;background:rgba(8,11,20,.82);border:1px solid rgba(201,168,76,.45);color:#fff;font:600 12.5px/1.2 "Manrope","Segoe UI",system-ui,sans-serif;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px -12px rgba(0,0,0,.7);transition:opacity .3s}
+.cxt-chip-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cxt-chip-s i{font-style:normal}
+.cxt-chip button{font:inherit;cursor:pointer;border:0;border-radius:999px;color:#fff;background:rgba(255,255,255,.1);padding:6px 10px;white-space:nowrap}
+.cxt-chip-b{font-weight:800!important}
+.cxt-chip-b[aria-pressed="true"]{background:linear-gradient(135deg,#8B6914,#C9A84C)!important;color:#0b0f1a!important}
+.cxt-chip button:focus-visible{outline:2px solid #F5E6B2;outline-offset:2px}
+.cxt-chip-min{padding:3px;opacity:.82;left:8px;transform:none}.cxt-chip-min:hover{opacity:1}.cxt-chip-min .cxt-chip-s,.cxt-chip-min .cxt-chip-x{display:none}.cxt-chip-min .cxt-chip-b{font-size:0;padding:7px 9px}.cxt-chip-min .cxt-chip-b::before{content:"✨";font-size:14px}.cxt-chip-min .cxt-chip-b[aria-pressed="false"]::before{content:"✨ no";font-size:12px}
+@media(max-width:560px){.cxt-chip:not(.cxt-chip-min){bottom:96px}}
+@media print{.cxt-raiz,.cxt-chip{display:none!important}}
+@media (prefers-reduced-motion:reduce){.cxt-raiz *{animation:none!important}.cxt-cielo{display:none}}
+/* el motor nuevo sustituye a la capa festiva anterior de la plataforma (app33) */
+#cx45fx,#cx45tog{display:none!important}

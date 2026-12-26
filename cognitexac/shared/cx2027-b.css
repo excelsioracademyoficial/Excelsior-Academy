@@ -1,0 +1,99 @@
+/* =====================================================================
+   CX2027-B — Diseño 2027, fase 2 (v48)
+   Se carga DESPUÉS de cx2027.css en el sitio web y en la plataforma.
+   Solo AGREGA acabado: no cambia ids, clases, textos ni lógica, y no toca
+   las temáticas (cx-temas) ni el inicio de sesión por dentro.
+   Para regresar a como estaba en v47 basta quitar la línea
+   <link … cx2027-b.css> de los dos index.html (o subir este archivo vacío).
+   ===================================================================== */
+
+/* ---------- 1) TOKENS FASE 2 (una sola escala para todo) ---------- */
+:root{
+  --cx27-t:.18s;                                   /* transición corta estándar */
+  --cx27-r-card:18px;                              /* radio único de tarjetas */
+  --cx27-borde-luz:rgba(201,168,76,.55);           /* filo luminoso al pasar el cursor */
+  --cx27-sombra-suave:0 14px 34px -22px rgba(0,0,0,.55);
+  --cx27-sombra-luz:0 0 0 1px rgba(201,168,76,.28),0 22px 44px -26px rgba(201,168,76,.5);
+  --cx27-font-n:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;   /* cifras y datos */
+}
+
+/* ---------- 2) PLATAFORMA · INICIO DE SESIÓN (misma estructura y campos) ---------- */
+/* el candado quedaba debajo del campo porque su contenedor también lleva "recordar sesión" */
+#sc-login .lg9-field>.lg9-ico{top:23.5px}
+#sc-login .v32-remember{align-items:flex-start;justify-content:flex-start;text-align:left;gap:8px;line-height:1.35}
+#sc-login .v32-remember input{flex:0 0 auto;margin-top:2px}
+#sc-login .lg9-inp{transition:border-color var(--cx27-t),box-shadow var(--cx27-t),background-color var(--cx27-t)}
+#sc-login .lg9-inp:focus{border-color:var(--cx27-borde-luz);box-shadow:0 0 0 3px rgba(201,168,76,.16)}
+#sc-login .demo-btn{font-family:var(--cx27-font-h);letter-spacing:.01em}
+#sc-login .lg9-btn,#sc-login .demo-btn,#sc-login .v18-btn2{transition:transform var(--cx27-t) var(--cx27-ease),box-shadow var(--cx27-t),filter var(--cx27-t)}
+#sc-login .lg9-btn:hover,#sc-login .demo-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+
+/* ---------- 3) PLATAFORMA · POR DENTRO ---------- */
+/* 3.1 menú lateral: el botón flotante "Menú" ya no tapa a "Cerrar" */
+/* (el botón lleva estilos fijos puestos por la plataforma; por eso se recorta en vez de ocultarse) */
+body:has(#cogMenuPanel.open) #cogMenuFab{-webkit-clip-path:inset(50%);clip-path:inset(50%);pointer-events:none!important}
+#cogMenuPanel .cmp-item{border-radius:14px;transition:background-color var(--cx27-t),transform var(--cx27-t) var(--cx27-ease)}
+#cogMenuPanel .cmp-item:hover{background:var(--cx27-glass-2);transform:translateX(2px)}
+#cogMenuPanel .cmp-ico{border-radius:12px}
+html[data-theme=dark] #cogMenuPanel{border-left:1px solid var(--cx27-line-oro);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+
+/* 3.2 tablero: tarjetas de la misma familia */
+#sc-dash .daily-rec,#sc-dash .d9-card,#sc-dash .cx-fest-card,#sc-dash .ci-dash-tile,#sc-dash #cxReferCard{border-radius:var(--cx27-r-card)}
+#sc-dash .rec-card{border-radius:16px;transition:transform var(--cx27-t) var(--cx27-ease),box-shadow var(--cx27-t),border-color var(--cx27-t)}
+html[data-theme=dark] #sc-dash .rec-card{border:1px solid var(--cx27-line);background:var(--cx27-glass)}
+html[data-theme=dark] #sc-dash .rec-card.weak{box-shadow:inset 3px 0 0 #F59E0B}
+html[data-theme=dark] #sc-dash .rec-card.strong{box-shadow:inset 3px 0 0 var(--cx27-verde)}
+#sc-dash .rec-card:hover{transform:translateY(-2px);border-color:var(--cx27-borde-luz)}
+html[data-theme=dark] #sc-dash .rec-card.weak:hover{box-shadow:inset 3px 0 0 #F59E0B,var(--cx27-sombra-luz)}
+html[data-theme=dark] #sc-dash .rec-card.strong:hover{box-shadow:inset 3px 0 0 var(--cx27-verde),var(--cx27-sombra-luz)}
+#sc-dash .d9-more,#sc-dash .d9-cta{transition:filter var(--cx27-t),transform var(--cx27-t) var(--cx27-ease)}
+#sc-dash .d9-more:hover,#sc-dash .d9-cta:hover{filter:brightness(1.1);transform:translateY(-1px)}
+
+/* 3.3 pantallas de herramientas (Mi ID, credenciales, carreras, control de acceso) y ventanas de panel */
+.v18-wrap .v18-card{border-radius:var(--cx27-r-card)}
+.v18-wrap .v18-card>button{border:0;border-radius:10px;padding:9px 14px;font:700 .8rem var(--cx27-font-b);cursor:pointer;background:var(--cx27-grad-oro);color:#0B0F1A;transition:filter var(--cx27-t),transform var(--cx27-t) var(--cx27-ease)}
+.v18-wrap .v18-card>button.sec{background:rgba(255,255,255,.08);color:var(--text,#E8ECF4);border:1px solid var(--border,rgba(255,255,255,.14))}
+.v18-wrap .v18-card>button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.v18-wrap .v18-back,.x11-back{transition:border-color var(--cx27-t),background-color var(--cx27-t)}
+.v18-wrap .v18-back:hover,.x11-back:hover{border-color:var(--cx27-borde-luz)}
+.cx41o{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.cx41m{border-radius:22px;border:1px solid var(--cx27-line-oro);background:linear-gradient(180deg,#0F1522,#0A0E18);box-shadow:0 40px 90px -40px #000}
+.cx41m h2{font-family:var(--cx27-font-h)}
+.cx41m h3{color:var(--cx27-oro-l);letter-spacing:.02em}
+.cx41m input,.cx41m select,.cx41m textarea{border-radius:10px;border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.05);transition:border-color var(--cx27-t),box-shadow var(--cx27-t)}
+.cx41m input:focus,.cx41m select:focus,.cx41m textarea:focus{outline:none;border-color:var(--cx27-borde-luz);box-shadow:0 0 0 3px rgba(201,168,76,.16)}
+.cx41m button{border-radius:10px;background:var(--cx27-grad-oro);color:#0B0F1A;transition:filter var(--cx27-t),transform var(--cx27-t) var(--cx27-ease)}
+.cx41m button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.cx41m button.sec{background:rgba(255,255,255,.08);color:#E8ECF4;border:1px solid rgba(255,255,255,.12)}
+.cx41k{border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--cx27-line)}
+.cx41k b,.cx41t td,.cxa-kpi b{font-variant-numeric:tabular-nums}
+.cx41t th{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cx27-tenue)}
+
+/* ---------- 4) SITIO WEB ---------- */
+/* 4.1 barra: el botón "Entrar a la plataforma" ya no se corta */
+nav .xa-nav-right,nav .xa-cx-btn{flex-shrink:0}
+nav .nlinks{min-width:0}
+@media (min-width:1025px) and (max-width:1400px){nav .nlinks a{padding-left:5px;padding-right:5px}nav{gap:12px}}
+/* 4.2 tarjetas: mismo radio, misma sombra y un filo dorado fino al pasar el cursor */
+.pcard,.blog-card,.tcard,.perscard,.vcard,.mcard,.cid-card,.cog-price-card,.stcard{transition:transform .22s var(--cx27-ease),box-shadow .22s,border-color .22s}
+.pcard,.blog-card{border-radius:20px}
+@media (hover:hover){
+  .pcard:hover,.blog-card:hover,.tcard:hover,.perscard:hover,.vcard:hover,.mcard:hover{transform:translateY(-3px);box-shadow:0 0 0 1px rgba(201,168,76,.45),0 26px 50px -30px rgba(139,105,20,.55)}
+  .cid-card:hover,.cog-price-card:hover,.stcard:hover{transform:translateY(-2px);box-shadow:var(--cx27-sombra-luz)}
+}
+/* 4.3 cifras y precios alineados */
+.plan-price,.stnum,.cid-metric,.x11-ok .dt b{font-variant-numeric:tabular-nums}
+.plan{transition:background-color var(--cx27-t)}
+/* 4.4 políticas: lectura más cómoda */
+.pol{border-radius:14px;transition:border-color var(--cx27-t)}
+.pol:hover{border-color:var(--cx27-line-oro)}
+/* 4.5 pie: enlaces legales nuevos */
+.cx48-legal{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:.72rem;margin-top:6px}
+.cx48-legal a{color:rgba(255,255,255,.62);text-decoration:none;border-bottom:1px solid transparent;transition:color var(--cx27-t),border-color var(--cx27-t)}
+.cx48-legal a:hover{color:var(--cx27-oro-l);border-bottom-color:var(--cx27-line-oro)}
+
+/* ---------- 5) RESPETO A PREFERENCIAS ---------- */
+@media (prefers-reduced-motion:reduce){
+  #sc-login .lg9-btn,#sc-login .demo-btn,#cogMenuPanel .cmp-item,#sc-dash .rec-card,.cx41m button,
+  .pcard,.blog-card,.tcard,.perscard,.vcard,.mcard,.cid-card,.cog-price-card,.stcard{transition:none!important;transform:none!important}
+}
